@@ -45,7 +45,11 @@ export class IPInfoDB extends FaucetModuleDB {
     ) as {Json: string};
     if(!row)
       return null;
-    return JSON.parse(row.Json);
+    try {
+      return JSON.parse(row.Json);
+    } catch {
+      return null;
+    }
   }
 
   public async setIPInfo(ip: string, info: IIPInfo, duration?: number): Promise<void> {
