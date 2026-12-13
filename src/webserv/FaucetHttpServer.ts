@@ -139,8 +139,13 @@ export class FaucetHttpServer {
                 this.staticServer.serveFile("/index.html", 200, {}, req, rsp);
               break;
             default:
-              let pathname = decodeURI(new URL(req.url, 'http://localhost').pathname);
-              this.staticServer.servePath(pathname, 200, this.getCorsHeaders(req), req, rsp, function() {});
+              try {
+                let pathname = decodeURI(new URL(req.url, 'http://localhost').pathname);
+                this.staticServer.servePath(pathname, 200, this.getCorsHeaders(req), req, rsp, function() {});
+              } catch {
+                rsp.writeHead(400, {'Content-Type': 'text/plain'});
+                rsp.end("Bad Request");
+              }
               break;
           }
         }
