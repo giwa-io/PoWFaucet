@@ -159,7 +159,11 @@ export class PassportResolver {
     let cacheFile = this.getPassportCacheFile(addr);
     let cachedPassport: IPassport = null;
     if(cacheFile && fs.existsSync(cacheFile)) {
-      cachedPassport = JSON.parse(fs.readFileSync(cacheFile, "utf8"));
+      try {
+        cachedPassport = JSON.parse(fs.readFileSync(cacheFile, "utf8"));
+      } catch {
+        cachedPassport = null;
+      }
     }
     try {
       if(!passport) {
