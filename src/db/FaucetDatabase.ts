@@ -302,6 +302,14 @@ export class FaucetDatabase {
       return [];
     
     return rows.map((row) => {
+  private safeJsonParse<T>(raw: string, fallback: T): T {
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return fallback;
+    }
+  }
+
       return {
         sessionId: row.SessionId,
         status: row.Status as FaucetSessionStatus,
@@ -309,9 +317,9 @@ export class FaucetDatabase {
         targetAddr: row.TargetAddr,
         dropAmount: row.DropAmount,
         remoteIP: row.RemoteIP,
-        tasks: JSON.parse(row.Tasks),
-        data: skipData ? undefined : JSON.parse(row.Data),
-        claim: skipData ? undefined : (row.ClaimData ? JSON.parse(row.ClaimData) : null),
+        tasks: this.safeJsonParse(row.Tasks, []),
+        data: skipData ? undefined : this.safeJsonParse(row.Data, {}),
+        claim: skipData ? undefined : (row.ClaimData ? this.safeJsonParse(row.ClaimData, null) : null),
       };
     });
   }
@@ -372,9 +380,9 @@ export class FaucetDatabase {
       targetAddr: row.TargetAddr,
       dropAmount: row.DropAmount,
       remoteIP: row.RemoteIP,
-      tasks: JSON.parse(row.Tasks),
-      data: JSON.parse(row.Data),
-      claim: row.ClaimData ? JSON.parse(row.ClaimData) : null,
+      tasks: this.safeJsonParse(row.Tasks, []),
+      data: this.safeJsonParse(row.Data, {}),
+      claim: row.ClaimData ? this.safeJsonParse(row.ClaimData, null) : null,
     };
   }
 
