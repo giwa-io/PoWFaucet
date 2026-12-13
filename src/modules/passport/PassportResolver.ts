@@ -261,7 +261,13 @@ export class PassportResolver {
       let verifyResJson = await DIDKit.verifyCredential(JSON.stringify(stamp.credential), JSON.stringify({
         proofPurpose: (stamp.credential.proof as any).proofPurpose
       }));
-      let verifyRes = JSON.parse(verifyResJson);
+      let verifyRes;
+      try {
+        verifyRes = JSON.parse(verifyResJson);
+      } catch {
+        verifyResult.errors.push("Stamp '" + stamp.provider + "' invalid: malformed verification response");
+        return;
+      }
       if(!verifyRes.checks || verifyRes.checks.indexOf("proof") === -1) {
         verifyResult.errors.push("Stamp '" + stamp.provider + "' invalid: proof check failed");
         return;
