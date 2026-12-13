@@ -164,7 +164,14 @@ export class ZupassModule extends BaseModule<IZupassConfig> {
       return authResult;
     }
 
-    let parsedPCD = JSON.parse(decodeURIComponent(proof));
+    let parsedPCD;
+    try {
+      parsedPCD = JSON.parse(decodeURIComponent(proof));
+    } catch {
+      authResult['errorCode'] = "INVALID_PCD";
+      authResult['errorMessage'] = "Malformed Zupass PCD proof.";
+      return authResult;
+    }
     if(parsedPCD.type !== "zk-eddsa-event-ticket-pcd") {
       authResult['errorCode'] = "INVALID_PCD";
       authResult['errorMessage'] = "Invalid Zupass PCD type.";
