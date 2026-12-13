@@ -188,7 +188,12 @@ export class FaucetWebApi {
     if(req.method !== "POST")
       return new FaucetHttpResponse(405, "Method Not Allowed");
     
-    let userInput = JSON.parse(body.toString("utf8"));
+    let userInput;
+    try {
+      userInput = JSON.parse(body.toString("utf8"));
+    } catch {
+      return new FaucetHttpResponse(400, "Invalid JSON body");
+    }
     let responseData: any = {};
     let sessionInfo: IClientSessionInfo;
     let session: FaucetSession;
@@ -269,7 +274,12 @@ export class FaucetWebApi {
     if(req.method !== "POST")
       return new FaucetHttpResponse(405, "Method Not Allowed");
     
-    let userInput = JSON.parse(body.toString("utf8"));
+    let userInput;
+    try {
+      userInput = JSON.parse(body.toString("utf8"));
+    } catch {
+      return new FaucetHttpResponse(400, "Invalid JSON body");
+    }
     let sessionData: FaucetSessionStoreData;
     if(!userInput || !userInput.session || !(sessionData = await ServiceManager.GetService(SessionManager).getSessionData(userInput.session))) {
       return {
