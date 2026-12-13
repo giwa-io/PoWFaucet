@@ -68,7 +68,11 @@ export class PassportDB extends FaucetModuleDB {
     if(!row)
       return null;
     
-    return JSON.parse(row.Json);
+    try {
+      return JSON.parse(row.Json);
+    } catch {
+      return null;
+    }
   }
 
   public async setPassportInfo(addr: string, info: IPassportInfo, duration?: number): Promise<void> {
