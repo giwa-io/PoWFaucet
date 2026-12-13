@@ -84,7 +84,11 @@ export class GithubDB extends FaucetModuleDB {
     if(!row)
       return null;
     
-    return JSON.parse(row.Json);
+    try {
+      return JSON.parse(row.Json);
+    } catch {
+      return null;
+    }
   }
 
   public async setGithubInfo(userId: number, info: IGithubInfo, duration?: number): Promise<void> {
