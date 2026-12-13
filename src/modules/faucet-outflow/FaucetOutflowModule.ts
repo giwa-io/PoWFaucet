@@ -62,18 +62,21 @@ export class FaucetOutflowModule extends BaseModule<IFaucetOutflowConfig> {
   public async loadOutflowState(): Promise<void> {
     let stateJson = await ServiceManager.GetService(FaucetDatabase).getKeyValueEntry("PoWOutflowLimiter.state");
     if(stateJson) {
-      let stateObj = JSON.parse(stateJson);
-      this.outflowState = {
-        trackTime: stateObj.trackTime,
-        dustAmount: 0n,
-      };
+      try {
+        let stateObj = JSON.parse(stateJson);
+        this.outflowState = {
+          trackTime: stateObj.trackTime,
+          dustAmount: 0n,
+        };
+        return;
+      } catch {
+        // fall through to default state on corrupted JSON
+      }
     }
-    else {
-      this.outflowState = {
-        trackTime: this.now(),
-        dustAmount: 0n,
-      };
-    }
+    this.outflowState = {
+      trackTime: this.now(),
+      dustAmount: 0n,
+    };
   }
 
   public async saveOutflowState() {
