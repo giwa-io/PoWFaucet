@@ -161,7 +161,16 @@ export class PassportModule extends BaseModule<IPassportConfig> {
     let passportInfo: IPassportInfo;
     if(req.method === "POST") {
       // manual refresh
-      let verifyResult = await this.passportResolver.verifyUserPassport(address, JSON.parse(body.toString("utf8")));
+      let parsedBody;
+      try {
+        parsedBody = JSON.parse(body.toString("utf8"));
+      } catch {
+        return {
+          code: "INVALID_BODY",
+          error: "Invalid JSON body",
+        };
+      }
+      let verifyResult = await this.passportResolver.verifyUserPassport(address, parsedBody);
       if(!verifyResult.valid) {
         return {
           code: "PASSPORT_VALIDATION",
